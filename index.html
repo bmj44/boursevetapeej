@@ -53,6 +53,9 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font:in
 .dlg.doc h3{font-size:16px;margin:18px 0 6px;color:var(--pri)}
 .dlg.doc ul{list-style:disc;padding-left:20px}
 .dlg.doc li{font-size:15.5px;line-height:1.45;margin:0 0 6px}
+.bad{border-color:var(--bad)!important;box-shadow:0 0 0 1px var(--bad)}
+.fe{margin:4px 0 0;font-size:14px;font-weight:600;color:var(--bad)}
+label{scroll-margin-top:16px}
 .msg{min-height:20px;font-size:14px;margin:8px 0 0;color:var(--mute)}
 .msg.err{color:var(--bad)}
 ul{list-style:none;margin:0;padding:0}
@@ -301,16 +304,40 @@ $("pYes").onclick = function(){
   commit(pending);
 };
 $("pNo").onclick = function(){pending = null; $("pledge").hidden = true; say($("msg"), "Vêtement non ajouté.");};
+function unflag(el){el.classList.remove("bad"); el.removeAttribute("aria-invalid"); if(el._fe){el._fe.remove(); el._fe = null;}}
+function flag(el, msg){
+  unflag(el); el.classList.add("bad"); el.setAttribute("aria-invalid", "true");
+  var p = document.createElement("p"); p.className = "fe"; p.setAttribute("role", "alert"); p.textContent = msg;
+  el.insertAdjacentElement("afterend", p); el._fe = p;
+}
+function goTo(el){
+  var lb = document.querySelector('label[for="' + el.id + '"]') || el;
+  lb.scrollIntoView({behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+  el.focus({preventScroll: true});
+}
+function flagAll(list){list.forEach(function(e){flag(e.el, e.msg);}); goTo(list[0].el);}
+["input", "change"].forEach(function(ev){document.addEventListener(ev, function(e){if(e.target.classList && e.target.classList.contains("bad")) unflag(e.target);});});
+var MAILRE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 $("add").onclick = function(){
   var it = {type: $("type").value, taille: $("taille").value, etat: $("etat").value, coul: $("coul").value.trim(), prix: $("prix").value, desc: $("desc").value.trim()};
-  if(!it.type || !it.taille || !it.etat || !it.coul || it.prix === "" || !it.desc){say($("msg"), "Renseignez le type, la taille, l’état, le coloris, le prix et la description.", true); return;}
-  if(Number(it.prix) < 1){say($("msg"), "Le prix minimum est de 1 €.", true); return;}
-  if(it.desc.length < 10){say($("msg"), "Décrivez l’article plus précisément (au moins 10 caractères).", true); return;}
+  var errs = [], mail = $("mail").value.trim().toLowerCase();
   if(!items.length){
-    var mail = $("mail").value.trim().toLowerCase();
-    if(!$("nom").value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)){say($("msg"), "Indiquez d’abord votre nom et une adresse e-mail valide (une seule par famille).", true); return;}
-    $("mail").value = mail;
+    if(!$("nom").value.trim()) errs.push({el: $("nom"), msg: "Indiquez votre nom et prénom."});
+    if(!MAILRE.test(mail)) errs.push({el: $("mail"), msg: mail ? "Cette adresse e-mail n’est pas valide." : "Indiquez votre adresse e-mail."});
   }
+  if(!it.type) errs.push({el: $("type"), msg: "Choisissez le type de vêtement."});
+  if(!it.taille) errs.push({el: $("taille"), msg: "Choisissez la taille."});
+  if(it.prix === "") errs.push({el: $("prix"), msg: "Indiquez le prix (1 € minimum)."});
+  else if(Number(it.prix) < 1) errs.push({el: $("prix"), msg: "Le prix minimum est de 1 €."});
+  if(!it.etat) errs.push({el: $("etat"), msg: "Choisissez l’état."});
+  if(!it.coul) errs.push({el: $("coul"), msg: "Indiquez le coloris."});
+  if(!it.desc) errs.push({el: $("desc"), msg: "Décrivez l’article."});
+  else if(it.desc.length < 10) errs.push({el: $("desc"), msg: "Décrivez l’article plus précisément (au moins 10 caractères)."});
+  if(errs.length){
+    say($("msg"), errs.length > 1 ? "Plusieurs champs obligatoires ne sont pas renseignés : ils sont signalés en rouge." : "Un champ obligatoire n’est pas renseigné : il est signalé en rouge.", true);
+    flagAll(errs); return;
+  }
+  if(!items.length) $("mail").value = mail;
   if(items.length >= MAX * MAXLISTS){say($("msg"), "Vous avez atteint le maximum de " + MAXLISTS + " listes (" + (MAX * MAXLISTS) + " articles).", true); return;}
   var n = nlist(items.length);
   if(n > 1 && !ok[n]){
@@ -339,8 +366,11 @@ function body(){
   return "Bourse aux vêtements\nDéposant : " + $("nom").value + "\nE-mail : " + $("mail").value + "\n\n" + lines();
 }
 function check(){
-  if(!items.length){say($("msg2"), "Ajoutez au moins un vêtement.", true); return false;}
-  if(!$("nom").value.trim() || !$("mail").value.trim()){say($("msg2"), "Indiquez votre nom et votre e-mail.", true); return false;}
+  if(!items.length){flag($("type"), "Ajoutez d’abord un vêtement à votre liste."); goTo($("type")); return false;}
+  var errs = [];
+  if(!$("nom").value.trim()) errs.push({el: $("nom"), msg: "Indiquez votre nom et prénom."});
+  if(!$("mail").value.trim()) errs.push({el: $("mail"), msg: "Indiquez votre adresse e-mail."});
+  if(errs.length){say($("msg2"), "Un champ obligatoire n’est pas renseigné : il est signalé en rouge.", true); flagAll(errs); return false;}
   return true;
 }
 function popup(ok, titre, texte){
