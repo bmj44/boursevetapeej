@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bourse aux vêtements</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">
-
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <style>
 :root{--bg:#ffffff;--card:#fff;--ink:#1c2a29;--mute:#5b6c6a;--line:#d5dfdc;--pri:#0f5e5b;--on-pri:#fff;--tag:#f2b632;--on-tag:#2a1f00;--bad:#b3402f;
@@ -106,8 +105,8 @@ li.grp small{display:block;font-weight:400;color:var(--mute)}
 </main>
 
 <script>
-// À modifier : adresse e-mail de l’association qui reçoit les listes.
-var ASSOC_EMAIL = "bmj44@protonmail.com";
+// À modifier : adresse (URL) de l’application Google Apps Script qui reçoit les listes (voir les instructions).
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJ9ijDlpozL3pwi55dR-oCjsnqj8kbCiA3A8FPk2Be491bPAbQNI8j1XqCV7t22q8mNA/exec";
 var TYPES = ["T-shirt / haut","Pull / gilet","Sweat","Chemise / blouse","Robe","Jupe","Pantalon","Jean","Short","Manteau / blouson","Pyjama","Body","Maillot de bain","Chaussures","Autre"];
 var TAILLES = ["Naissance","1 mois","3 mois","6 mois","9 mois","12 mois","18 mois","2 ans","3 ans","4 ans","5 ans","6 ans","7 ans","8 ans","9 ans","10 ans","11 ans","12 ans","13 ans","14 ans","16 ans"];
 var ETATS = ["Neuf avec étiquette","Très bon état","Bon état","État correct"];
@@ -238,10 +237,21 @@ function check(){
   if(!$("nom").value.trim() || !$("mail").value.trim()){say($("msg2"), "Indiquez votre nom et votre e-mail.", true); return false;}
   return true;
 }
-$("send").onclick = function(){
+$("send").onclick = async function(){
   if(!check()) return;
-  location.href = "mailto:" + ASSOC_EMAIL + "?subject=" + encodeURIComponent("Bourse aux vêtements – " + $("nom").value) + "&body=" + encodeURIComponent(body());
-  say($("msg2"), "Votre application de messagerie s’ouvre : vérifiez puis envoyez le message.");
+  if(SCRIPT_URL.indexOf("https://script.google.com/") !== 0){say($("msg2"), "L’envoi n’est pas encore configuré sur cette page.", true); return;}
+  var btn = $("send"); btn.disabled = true; say($("msg2"), "Envoi en cours…");
+  var payload = {nom: $("nom").value.trim(), mail: $("mail").value.trim().toLowerCase(), items: items.map(function(it, i){
+    return {liste: nlist(i), type: it.type, taille: it.taille, etat: it.etat, coul: it.coul, prix: Number(it.prix), desc: it.desc || ""};
+  })};
+  try{
+    var r = await fetch(SCRIPT_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(payload)});
+    var j = await r.json();
+    if(!j.ok) throw new Error(j.error || "erreur");
+    say($("msg2"), "Merci ! Votre liste (" + j.n + " article" + (j.n > 1 ? "s" : "") + ") a bien été transmise à l’association. Si vous la modifiez, renvoyez-la : elle remplacera la précédente.");
+  }catch(e){
+    say($("msg2"), "L’envoi n’a pas pu être confirmé. Vérifiez votre connexion et réessayez ; en cas de souci, utilisez « Télécharger en CSV ».", true);
+  }finally{btn.disabled = false;}
 };
 $("copy").onclick = function(){
   if(!check()) return;
