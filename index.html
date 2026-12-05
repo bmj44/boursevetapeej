@@ -170,10 +170,7 @@ li.item{gap:6px 10px;flex-wrap:wrap;align-items:flex-start}
 <h3>1. Les listes</h3>
 <ul>
 <li>Une seule adresse e-mail par famille.</li>
-<!-- RÈGLE PRODUCTION (à remettre après les tests) :
-<li>Une liste contient au maximum <b>30 articles</b>. Vous pouvez déposer jusqu’à <b>3 listes</b>, soit 90 articles au maximum.</li>
--->
-<li>Une liste contient au maximum <b>3 articles</b> (mode test). Vous pouvez déposer jusqu’à <b>3 listes</b>, soit 9 articles au maximum.</li>
+<li id="cgvMax"></li>
 <li><b>Liste 1</b> : gratuite.</li>
 <li><b>Liste 2</b> : s’ouvre quand la liste 1 est complète. Engagement de <b>2 €</b> à régler à l’association.</li>
 <li><b>Liste 3</b> : s’ouvre quand la liste 2 est complète. Engagement de <b>1 h de bénévolat</b> dans l’association.</li>
@@ -196,7 +193,8 @@ li.item{gap:6px 10px;flex-wrap:wrap;align-items:flex-start}
 <li>Tant qu’elle n’est pas envoyée, votre liste reste enregistrée sur votre téléphone. L’adresse e-mail est verrouillée dès le premier article.</li>
 <li>Un message vous confirme la bonne transmission de votre liste à l’association.</li>
 <li>Un e-mail récapitulatif (articles, total et montant que vous percevrez) ainsi que vos étiquettes à imprimer (PDF) sont envoyés à l’adresse indiquée. Conservez-les comme trace de votre dépôt.</li>
-<li>Si vous modifiez votre liste, renvoyez-la : elle remplace la précédente.</li>
+<li>Chaque étiquette porte un code-barres qui est scanné à la caisse : imprimez-la sans réduire sa taille, fixez-la bien à plat et ne pliez pas, ne froissez pas et ne recouvrez pas le code-barres.</li>
+<li>Si vous modifiez votre liste, renvoyez-la : elle remplace la précédente. Les codes-barres de vos articles restent les mêmes.</li>
 </ul>
 <h3>5. Données personnelles (RGPD)</h3>
 <ul>
@@ -218,12 +216,12 @@ var ETATS = ["Neuf avec étiquette","Très bon état","Bon état","État correct
 var $ = function(id){return document.getElementById(id)};
 var items = [], KEY = "bourse-vetements-v1", ok = {2: false, 3: false}, pending = null;
 
-// --- RÈGLE PRODUCTION (à décommenter après les tests) ---
-// var MAX = 30;
-// --- MODE TEST (3 articles par liste) ---
-var MAX = 3;
+// ⚠ INTERRUPTEUR : mettre false avant l'ouverture de la bourse (30 articles par liste au lieu de 3).
+var MODE_TEST = true;
+var MAX = MODE_TEST ? 3 : 30;
 
 var MAXLISTS = 3;
+$("cgvMax").textContent = "Une liste contient au maximum " + MAX + " articles" + (MODE_TEST ? " (mode test)" : "") + ". Vous pouvez déposer jusqu’à " + MAXLISTS + " listes, soit " + (MAX * MAXLISTS) + " articles au maximum.";
 var LISTES = {
   1: {titre: "Liste 1 · gratuite", engage: ""},
   2: {titre: "Liste 2 · engagement de 2 €", engage: "Engagement : 2 € à régler à l’association"},
@@ -397,6 +395,7 @@ function check(){
   var errs = [];
   if(!$("nom").value.trim()) errs.push({el: $("nom"), msg: "Indiquez votre nom et prénom."});
   if(!$("mail").value.trim()) errs.push({el: $("mail"), msg: "Indiquez votre adresse e-mail."});
+  else if(!MAILRE.test($("mail").value.trim().toLowerCase())) errs.push({el: $("mail"), msg: "Cette adresse e-mail n’est pas valide."});
   if(errs.length){say($("msg2"), "Un champ obligatoire n’est pas renseigné : il est signalé en rouge.", true); flagAll(errs); return false;}
   return true;
 }
@@ -426,7 +425,7 @@ $("send").onclick = async function(){
     if(!j.ok) throw new Error(j.error || "erreur");
     say($("msg2"), "");
     popup(true, "Liste envoyée !", "Merci ! Votre liste (" + j.n + " article" + (j.n > 1 ? "s" : "") + ") a bien été transmise à l’association. Si vous la modifiez, renvoyez-la : elle remplacera la précédente." +
-      (j.mail ? " Un e-mail récapitulatif avec vos étiquettes à imprimer (PDF) vient d’être envoyé à " + payload.mail + " : pensez à vérifier vos courriers indésirables."
+      (j.mail ? " Un e-mail récapitulatif avec vos étiquettes à imprimer, avec code-barres (PDF), vient d’être envoyé à " + payload.mail + " : pensez à vérifier vos courriers indésirables."
               : " Le récapitulatif n’a pas pu vous être envoyé par e-mail : pensez à faire une capture d’écran du récapitulatif de votre liste."));
   }catch(e){
     say($("msg2"), "");
