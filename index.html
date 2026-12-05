@@ -27,6 +27,14 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid v
 button{font:inherit;font-weight:600;border:0;border-radius:10px;min-height:48px;padding:0 16px;cursor:pointer}
 .main{background:var(--pri);color:var(--on-pri);width:100%;margin-top:16px}
 .alt{background:transparent;color:var(--pri);border:1.5px solid var(--pri);width:100%;margin-top:10px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(15,30,29,.65);display:flex;align-items:center;justify-content:center;padding:20px}
+.ov[hidden]{display:none}
+.dlg{background:#fff;border-radius:18px;max-width:420px;width:100%;padding:28px 22px 22px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.dlg h2{margin:12px 0 10px;font-size:24px;line-height:1.2}
+.dlg p{margin:0;font-size:17px;line-height:1.45;color:var(--ink)}
+.dlg .ico{width:72px;height:72px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;color:#fff;background:var(--pri)}
+.dlg.err .ico{background:var(--bad)}
+.dlg .main{margin-top:22px}
 .msg{min-height:20px;font-size:14px;margin:8px 0 0;color:var(--mute)}
 .msg.err{color:var(--bad)}
 ul{list-style:none;margin:0;padding:0}
@@ -98,9 +106,13 @@ li.grp small{display:block;font-weight:400;color:var(--mute)}
 <ul id="list"></ul>
 <p class="empty" id="empty">Aucun vêtement pour l’instant. Ajoutez le premier ci-dessus.</p>
 <button class="main" id="send" type="button">Envoyer ma liste à l’association</button>
-<button class="alt" id="copy" type="button">Copier la liste</button>
-<button class="alt" id="csv" type="button">Télécharger en CSV</button>
 <p class="msg" id="msg2" role="status"></p>
+<div class="ov" id="pop" hidden><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="popT" aria-describedby="popM">
+<div class="ico" id="popI" aria-hidden="true"></div>
+<h2 id="popT"></h2>
+<p id="popM"></p>
+<button class="main" id="popB" type="button">OK</button>
+</div></div>
 </section>
 </main>
 
@@ -237,9 +249,19 @@ function check(){
   if(!$("nom").value.trim() || !$("mail").value.trim()){say($("msg2"), "Indiquez votre nom et votre e-mail.", true); return false;}
   return true;
 }
+function popup(ok, titre, texte){
+  var o = $("pop");
+  o.firstElementChild.className = "dlg" + (ok ? "" : " err");
+  $("popI").textContent = ok ? "✓" : "!";
+  $("popT").textContent = titre; $("popM").textContent = texte;
+  $("popB").textContent = ok ? "Fermer" : "Réessayer";
+  o.hidden = false; $("popB").focus();
+}
+$("popB").onclick = function(){$("pop").hidden = true;};
+document.addEventListener("keydown", function(e){if(e.key === "Escape") $("pop").hidden = true;});
 $("send").onclick = async function(){
   if(!check()) return;
-  if(SCRIPT_URL.indexOf("https://script.google.com/") !== 0){say($("msg2"), "L’envoi n’est pas encore configuré sur cette page.", true); return;}
+  if(SCRIPT_URL.indexOf("https://script.google.com/") !== 0){popup(false, "Envoi impossible", "L’envoi n’est pas encore configuré sur cette page."); return;}
   var btn = $("send"); btn.disabled = true; say($("msg2"), "Envoi en cours…");
   var payload = {nom: $("nom").value.trim(), mail: $("mail").value.trim().toLowerCase(), items: items.map(function(it, i){
     return {liste: nlist(i), type: it.type, taille: it.taille, etat: it.etat, coul: it.coul, prix: Number(it.prix), desc: it.desc || ""};
@@ -248,35 +270,12 @@ $("send").onclick = async function(){
     var r = await fetch(SCRIPT_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(payload)});
     var j = await r.json();
     if(!j.ok) throw new Error(j.error || "erreur");
-    say($("msg2"), "Merci ! Votre liste (" + j.n + " article" + (j.n > 1 ? "s" : "") + ") a bien été transmise à l’association. Si vous la modifiez, renvoyez-la : elle remplacera la précédente.");
+    say($("msg2"), "");
+    popup(true, "Liste envoyée !", "Merci ! Votre liste (" + j.n + " article" + (j.n > 1 ? "s" : "") + ") a bien été transmise à l’association. Si vous la modifiez, renvoyez-la : elle remplacera la précédente.");
   }catch(e){
-    say($("msg2"), "L’envoi n’a pas pu être confirmé. Vérifiez votre connexion et réessayez ; en cas de souci, utilisez « Télécharger en CSV ».", true);
+    say($("msg2"), "");
+    popup(false, "Envoi non réussi", "L’envoi n’a pas pu être confirmé. Vérifiez votre connexion internet puis réessayez. Votre liste est conservée sur cet appareil.");
   }finally{btn.disabled = false;}
-};
-$("copy").onclick = function(){
-  if(!check()) return;
-  var t = body();
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(t).then(function(){say($("msg2"), "Liste copiée.");}, function(){say($("msg2"), "Copie impossible depuis cette page.", true);});
-  }else{say($("msg2"), "Copie impossible depuis cette page.", true);}
-};
-$("csv").onclick = async function(){
-  if(!check()) return;
-  var q = function(v){return '"' + String(v).replace(/"/g, '""') + '"';};
-  var rows = [["Déposant","E-mail","Liste","Type","Taille","État","Coloris","Prix (€)","Description"]].concat(items.map(function(it, i){
-    return [$("nom").value, $("mail").value, nlist(i), it.type, it.taille, it.etat, it.coul, it.prix, it.desc || ""];
-  }));
-  var csv = "\ufeff" + rows.map(function(r){return r.map(q).join(";");}).join("\n");
-  try{
-    var dl = (typeof claude !== "undefined" && claude.use) ? await claude.use("downloads") : null;
-    if(dl){await dl.save({filename: "ma-liste-bourse.csv", data: csv});}
-    else{
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
-      a.download = "ma-liste-bourse.csv"; document.body.appendChild(a); a.click(); a.remove();
-    }
-    say($("msg2"), "Fichier prêt.");
-  }catch(e){say($("msg2"), "Téléchargement annulé ou indisponible.", true);}
 };
 
 load(); render();
