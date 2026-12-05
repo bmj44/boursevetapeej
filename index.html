@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bourse aux vêtements</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{--bg:#ffffff;--card:#fff;--ink:#1c2a29;--mute:#5b6c6a;--line:#d5dfdc;--pri:#0f5e5b;--on-pri:#fff;--tag:#f2b632;--on-tag:#2a1f00;--bad:#b3402f;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+.logo{display:block;width:56px;height:56px;border-radius:50%;object-fit:cover}
+h1{font-size:30px;line-height:1.1;font-weight:800;margin:8px 0 6px;letter-spacing:-.02em}
+h2{font-size:18px;font-weight:600;margin:0 0 12px}
+.lead{color:var(--mute);margin:0 0 20px;max-width:46ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+label:first-of-type{margin-top:0}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+textarea{resize:vertical;min-height:96px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--pri);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;min-height:48px;padding:0 16px;cursor:pointer}
+.main{background:var(--pri);color:var(--on-pri);width:100%;margin-top:16px}
+.alt{background:transparent;color:var(--pri);border:1.5px solid var(--pri);width:100%;margin-top:10px}
+.msg{min-height:20px;font-size:14px;margin:8px 0 0;color:var(--mute)}
+.msg.err{color:var(--bad)}
+ul{list-style:none;margin:0;padding:0}
+li.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+li.item:first-child{border-top:0}
+.size{flex:none;min-width:64px;text-align:center;background:var(--tag);color:var(--on-tag);font-weight:800;padding:8px 10px;border-radius:4px 14px 14px 4px;position:relative}
+.size::before{content:"";position:absolute;left:6px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--card)}
+.size span{display:block;padding-left:8px}
+.info{flex:1;min-width:0}
+.info b{display:block}
+.info small{color:var(--mute)}
+.del{background:transparent;color:var(--bad);min-height:44px;min-width:44px;padding:0 8px}
+.empty{color:var(--mute);margin:0}
+.pr{display:flex;flex-wrap:wrap;gap:2px 12px;margin:2px 0}
+.pr span:first-child{font-weight:800}
+.pr span:last-child{color:var(--pri);font-weight:600}
+.count{color:var(--mute);font-weight:400}
+li.grp{padding:14px 0 6px;border-top:1px solid var(--line);font-weight:800}
+li.grp:first-child{border-top:0;padding-top:0}
+li.grp small{display:block;font-weight:400;color:var(--mute)}
+.pledge{border:2px solid var(--tag);border-radius:12px;padding:14px;margin-top:14px}
+.pledge p{margin:0 0 10px}
+.pledge .main,.pledge .alt{margin-top:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<img class="logo" src="data:image/jpeg;base64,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" width="56" height="56" alt="Logo APEEJ – Association des Parents d’Élèves de l’École Jolivot">
+<h1>Bourse aux vêtements</h1>
+<p class="lead">Listez ici les vêtements que vous déposez. Votre liste reste enregistrée sur ce téléphone jusqu’à son envoi.</p>
+
+<section class="card">
+<h2>Vos coordonnées</h2>
+<label for="nom">Nom et prénom</label>
+<input id="nom" autocomplete="name">
+<label for="mail">E-mail</label>
+<input id="mail" type="email" autocomplete="email" inputmode="email">
+<p class="msg" id="lock"></p>
+</section>
+
+<section class="card">
+<h2>Ajouter un vêtement</h2>
+<div id="f">
+<label for="type">Type de vêtement</label>
+<select id="type"></select>
+<div class="row">
+<div><label for="taille">Taille</label><select id="taille"></select></div>
+<div><label for="prix">Prix (€)</label><input id="prix" type="number" min="1" step="0.5" inputmode="decimal" placeholder="1 € minimum" required></div>
+</div>
+<label for="etat">État</label>
+<select id="etat"></select>
+<label for="coul">Coloris</label>
+<input id="coul" placeholder="ex. bleu marine, rayé rouge">
+<label for="desc">Description précise de l’article</label>
+<textarea id="desc" maxlength="300" placeholder="Marque, matière, particularités, défauts éventuels (tache, bouton manquant…)"></textarea>
+<button class="main" id="add" type="button">Ajouter à ma liste</button>
+<p class="msg" id="msg" role="status"></p>
+<div class="pledge" id="pledge" hidden>
+<p id="pledgeTxt"></p>
+<button class="main" id="pYes" type="button">J’accepte et j’ajoute</button>
+<button class="alt" id="pNo" type="button">Annuler</button>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2>Ma liste <span class="count" id="n"></span></h2>
+<ul id="list"></ul>
+<p class="empty" id="empty">Aucun vêtement pour l’instant. Ajoutez le premier ci-dessus.</p>
+<button class="main" id="send" type="button">Envoyer ma liste à l’association</button>
+<button class="alt" id="copy" type="button">Copier la liste</button>
+<button class="alt" id="csv" type="button">Télécharger en CSV</button>
+<p class="msg" id="msg2" role="status"></p>
+</section>
+</main>
+
+<script>
+// À modifier : adresse e-mail de l’association qui reçoit les listes.
+var ASSOC_EMAIL = "bmj44@protonmail.com";
+var TYPES = ["T-shirt / haut","Pull / gilet","Sweat","Chemise / blouse","Robe","Jupe","Pantalon","Jean","Short","Manteau / blouson","Pyjama","Body","Maillot de bain","Chaussures","Autre"];
+var TAILLES = ["Naissance","1 mois","3 mois","6 mois","9 mois","12 mois","18 mois","2 ans","3 ans","4 ans","5 ans","6 ans","7 ans","8 ans","9 ans","10 ans","11 ans","12 ans","13 ans","14 ans","16 ans"];
+var ETATS = ["Neuf avec étiquette","Très bon état","Bon état","État correct"];
+var $ = function(id){return document.getElementById(id)};
+var items = [], KEY = "bourse-vetements-v1", ok = {2: false, 3: false}, pending = null;
+var MAX = 30, MAXLISTS = 3;
+var LISTES = {
+  1: {titre: "Liste 1 · gratuite", engage: ""},
+  2: {titre: "Liste 2 · engagement de 2 €", engage: "Engagement : 2 € à régler à l’association"},
+  3: {titre: "Liste 3 · engagement de 1 h de bénévolat", engage: "Engagement : 1 h de bénévolat dans l’association"}
+};
+function nlist(i){return Math.floor(i / MAX) + 1;}
+
+function fill(id, arr, ph){
+  var s = $(id), o;
+  if(ph){o = document.createElement("option"); o.value = ""; o.textContent = ph; s.appendChild(o);}
+  arr.forEach(function(v){o = document.createElement("option"); o.value = v; o.textContent = v; s.appendChild(o);});
+}
+fill("type", TYPES, "Choisir…"); fill("taille", TAILLES, "Choisir…"); fill("etat", ETATS, "Choisir…");
+
+function load(){
+  try{
+    var d = JSON.parse(localStorage.getItem(KEY) || "{}");
+    items = (d.items || []).slice(0, MAX * MAXLISTS);
+    ok = d.ok || {2: false, 3: false};
+    $("pledge").hidden = true;
+    $("nom").value = d.nom || ""; $("mail").value = d.mail || "";
+  }catch(e){}
+}
+function save(){
+  try{localStorage.setItem(KEY, JSON.stringify({items: items, ok: ok, nom: $("nom").value, mail: $("mail").value}));}catch(e){}
+}
+function say(el, t, err){el.textContent = t; el.className = "msg" + (err ? " err" : "");}
+
+function fmt(n){return Number(n).toLocaleString("fr-FR", {minimumFractionDigits: 0, maximumFractionDigits: 2});}
+function net(p){return Math.round(Number(p) * 80) / 100;}
+function render(){
+  var ul = $("list"); ul.textContent = "";
+  items.forEach(function(it, i){
+    if(i % MAX === 0){
+      var n = nlist(i), g = document.createElement("li"); g.className = "grp";
+      var cnt = Math.min(MAX, items.length - i);
+      g.textContent = LISTES[n].titre;
+      var gs = document.createElement("small"); gs.textContent = cnt + " / " + MAX + " articles"; g.appendChild(gs);
+      ul.appendChild(g);
+    }
+    var li = document.createElement("li"); li.className = "item";
+    var sz = document.createElement("div"); sz.className = "size";
+    var sp = document.createElement("span"); sp.textContent = it.taille; sz.appendChild(sp);
+    var info = document.createElement("div"); info.className = "info";
+    var b = document.createElement("b"); b.textContent = it.type;
+    var sm = document.createElement("small");
+    sm.textContent = it.coul + " · " + it.etat;
+    var pr = document.createElement("div"); pr.className = "pr";
+    var pa = document.createElement("span"); pa.textContent = "Prix : " + fmt(it.prix) + " €";
+    var pb = document.createElement("span"); pb.textContent = "Vous recevrez : " + fmt(net(it.prix)) + " € (−20 %)";
+    pr.appendChild(pa); pr.appendChild(pb);
+    var ds = document.createElement("small"); ds.style.display = "block"; ds.textContent = it.desc || "";
+    info.appendChild(b); info.appendChild(sm); info.appendChild(pr); info.appendChild(ds);
+    var d = document.createElement("button"); d.type = "button"; d.className = "del";
+    d.textContent = "Retirer"; d.setAttribute("aria-label", "Retirer " + it.type + " " + it.taille);
+    d.onclick = function(){
+      items.splice(i, 1);
+      if(items.length <= MAX) ok[2] = false;
+      if(items.length <= MAX * 2) ok[3] = false;
+      save(); render();
+    };
+    li.appendChild(sz); li.appendChild(info); li.appendChild(d); ul.appendChild(li);
+  });
+  $("empty").style.display = items.length ? "none" : "block";
+  $("mail").readOnly = items.length > 0;
+  $("lock").textContent = items.length ? "Une seule liste par famille : l’adresse est verrouillée tant que votre liste contient des articles." : "Une seule adresse e-mail par famille : elle sera verrouillée dès le premier article.";
+  $("n").textContent = items.length ? "(" + items.length + ")" : "";
+}
+
+function commit(it){
+  items.push(it); save(); render();
+  $("type").value = ""; $("coul").value = ""; $("prix").value = ""; $("desc").value = "";
+  $("pledge").hidden = true; pending = null;
+  say($("msg"), "Ajouté. " + items.length + " article" + (items.length > 1 ? "s" : "") + " dans votre liste.");
+  $("type").focus();
+}
+$("pYes").onclick = function(){
+  if(!pending) return;
+  ok[nlist(items.length)] = true;
+  commit(pending);
+};
+$("pNo").onclick = function(){pending = null; $("pledge").hidden = true; say($("msg"), "Vêtement non ajouté.");};
+$("add").onclick = function(){
+  var it = {type: $("type").value, taille: $("taille").value, etat: $("etat").value, coul: $("coul").value.trim(), prix: $("prix").value, desc: $("desc").value.trim()};
+  if(!it.type || !it.taille || !it.etat || !it.coul || it.prix === "" || !it.desc){say($("msg"), "Renseignez le type, la taille, l’état, le coloris, le prix et la description.", true); return;}
+  if(Number(it.prix) < 1){say($("msg"), "Le prix minimum est de 1 €.", true); return;}
+  if(it.desc.length < 10){say($("msg"), "Décrivez l’article plus précisément (au moins 10 caractères).", true); return;}
+  if(!items.length){
+    var mail = $("mail").value.trim().toLowerCase();
+    if(!$("nom").value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)){say($("msg"), "Indiquez d’abord votre nom et une adresse e-mail valide (une seule par famille).", true); return;}
+    $("mail").value = mail;
+  }
+  if(items.length >= MAX * MAXLISTS){say($("msg"), "Vous avez atteint le maximum de " + MAXLISTS + " listes (" + (MAX * MAXLISTS) + " articles).", true); return;}
+  var n = nlist(items.length);
+  if(n > 1 && !ok[n]){
+    pending = it;
+    $("pledgeTxt").textContent = "Votre liste " + (n - 1) + " est complète (" + MAX + " articles). Pour ouvrir la liste " + n + " : " + (n === 2 ? "engagement de 2 € à régler à l’association." : "engagement de 1 h de bénévolat dans l’association.");
+    $("pledge").hidden = false; say($("msg"), "");
+    $("pYes").focus();
+    return;
+  }
+  commit(it);
+};
+["nom","mail"].forEach(function(id){$(id).addEventListener("input", save);});
+
+function lines(){
+  var out = [];
+  items.forEach(function(it, i){
+    if(i % MAX === 0){
+      var n = nlist(i);
+      out.push((out.length ? "\n" : "") + LISTES[n].titre + (LISTES[n].engage ? "\n" + LISTES[n].engage : ""));
+    }
+    out.push((i % MAX + 1) + ". " + it.type + " – " + it.taille + " – " + it.etat + " – " + it.coul + " – " + it.prix + " € (vendeur : " + fmt(net(it.prix)) + " €)" + (it.desc ? " – " + it.desc : ""));
+  });
+  return out.join("\n");
+}
+function body(){
+  return "Bourse aux vêtements\nDéposant : " + $("nom").value + "\nE-mail : " + $("mail").value + "\n\n" + lines();
+}
+function check(){
+  if(!items.length){say($("msg2"), "Ajoutez au moins un vêtement.", true); return false;}
+  if(!$("nom").value.trim() || !$("mail").value.trim()){say($("msg2"), "Indiquez votre nom et votre e-mail.", true); return false;}
+  return true;
+}
+$("send").onclick = function(){
+  if(!check()) return;
+  location.href = "mailto:" + ASSOC_EMAIL + "?subject=" + encodeURIComponent("Bourse aux vêtements – " + $("nom").value) + "&body=" + encodeURIComponent(body());
+  say($("msg2"), "Votre application de messagerie s’ouvre : vérifiez puis envoyez le message.");
+};
+$("copy").onclick = function(){
+  if(!check()) return;
+  var t = body();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){say($("msg2"), "Liste copiée.");}, function(){say($("msg2"), "Copie impossible depuis cette page.", true);});
+  }else{say($("msg2"), "Copie impossible depuis cette page.", true);}
+};
+$("csv").onclick = async function(){
+  if(!check()) return;
+  var q = function(v){return '"' + String(v).replace(/"/g, '""') + '"';};
+  var rows = [["Déposant","E-mail","Liste","Type","Taille","État","Coloris","Prix (€)","Description"]].concat(items.map(function(it, i){
+    return [$("nom").value, $("mail").value, nlist(i), it.type, it.taille, it.etat, it.coul, it.prix, it.desc || ""];
+  }));
+  var csv = "\ufeff" + rows.map(function(r){return r.map(q).join(";");}).join("\n");
+  try{
+    var dl = (typeof claude !== "undefined" && claude.use) ? await claude.use("downloads") : null;
+    if(dl){await dl.save({filename: "ma-liste-bourse.csv", data: csv});}
+    else{
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+      a.download = "ma-liste-bourse.csv"; document.body.appendChild(a); a.click(); a.remove();
+    }
+    say($("msg2"), "Fichier prêt.");
+  }catch(e){say($("msg2"), "Téléchargement annulé ou indisponible.", true);}
+};
+
+load(); render();
+</script>
+</body>
+</html>
