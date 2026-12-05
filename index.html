@@ -168,7 +168,10 @@ li.item{gap:6px 10px;flex-wrap:wrap;align-items:flex-start}
 <h3>1. Les listes</h3>
 <ul>
 <li>Une seule adresse e-mail par famille.</li>
+<!-- RÈGLE PRODUCTION (à remettre après les tests) :
 <li>Une liste contient au maximum <b>30 articles</b>. Vous pouvez déposer jusqu’à <b>3 listes</b>, soit 90 articles au maximum.</li>
+-->
+<li>Une liste contient au maximum <b>3 articles</b> (mode test). Vous pouvez déposer jusqu’à <b>3 listes</b>, soit 9 articles au maximum.</li>
 <li><b>Liste 1</b> : gratuite.</li>
 <li><b>Liste 2</b> : s’ouvre quand la liste 1 est complète. Engagement de <b>2 €</b> à régler à l’association.</li>
 <li><b>Liste 3</b> : s’ouvre quand la liste 2 est complète. Engagement de <b>1 h de bénévolat</b> dans l’association.</li>
@@ -189,7 +192,7 @@ li.item{gap:6px 10px;flex-wrap:wrap;align-items:flex-start}
 <ul>
 <li>Tant qu’elle n’est pas envoyée, votre liste reste enregistrée sur votre téléphone. L’adresse e-mail est verrouillée dès le premier article.</li>
 <li>Un message vous confirme la bonne transmission de votre liste à l’association.</li>
-<li>Un e-mail récapitulatif (articles, total et montant que vous percevrez) est envoyé à l’adresse indiquée. Conservez-le comme trace de votre dépôt.</li>
+<li>Un e-mail récapitulatif (articles, total et montant que vous percevrez) ainsi que vos étiquettes à imprimer (PDF) sont envoyés à l’adresse indiquée. Conservez-les comme trace de votre dépôt.</li>
 <li>Si vous modifiez votre liste, renvoyez-la : elle remplace la précédente.</li>
 </ul>
 <h3>5. Données personnelles</h3>
@@ -208,7 +211,13 @@ var TAILLES = ["Naissance","1 mois","3 mois","6 mois","9 mois","12 mois","18 moi
 var ETATS = ["Neuf avec étiquette","Très bon état","Bon état","État correct"];
 var $ = function(id){return document.getElementById(id)};
 var items = [], KEY = "bourse-vetements-v1", ok = {2: false, 3: false}, pending = null;
-var MAX = 30, MAXLISTS = 3;
+
+// --- RÈGLE PRODUCTION (à décommenter après les tests) ---
+// var MAX = 30;
+// --- MODE TEST (3 articles par liste) ---
+var MAX = 3;
+
+var MAXLISTS = 3;
 var LISTES = {
   1: {titre: "Liste 1 · gratuite", engage: ""},
   2: {titre: "Liste 2 · engagement de 2 €", engage: "Engagement : 2 € à régler à l’association"},
