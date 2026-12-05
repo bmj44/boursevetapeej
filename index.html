@@ -357,14 +357,21 @@ function lines(){
   items.forEach(function(it, i){
     if(i % MAX === 0){
       var n = nlist(i);
-      out.push((out.length ? "\n" : "") + LISTES[n].titre + (LISTES[n].engage ? "\n" + LISTES[n].engage : ""));
+      out.push((out.length ? "
+" : "") + LISTES[n].titre + (LISTES[n].engage ? "
+" + LISTES[n].engage : ""));
     }
     out.push((i % MAX + 1) + ". " + it.type + " – " + it.taille + " – " + it.etat + " – " + it.coul + " – " + it.prix + " € (vendeur : " + fmt(net(it.prix)) + " €)" + (it.desc ? " – " + it.desc : ""));
   });
-  return out.join("\n");
+  return out.join("
+");
 }
 function body(){
-  return "Bourse aux vêtements\nDéposant : " + $("nom").value + "\nE-mail : " + $("mail").value + "\n\n" + lines();
+  return "Bourse aux vêtements
+Déposant : " + $("nom").value + "
+E-mail : " + $("mail").value + "
+
+" + lines();
 }
 function check(){
   if(!items.length){flag($("type"), "Ajoutez d’abord un vêtement à votre liste."); goTo($("type")); return false;}
@@ -400,7 +407,7 @@ $("send").onclick = async function(){
     if(!j.ok) throw new Error(j.error || "erreur");
     say($("msg2"), "");
     popup(true, "Liste envoyée !", "Merci ! Votre liste (" + j.n + " article" + (j.n > 1 ? "s" : "") + ") a bien été transmise à l’association. Si vous la modifiez, renvoyez-la : elle remplacera la précédente." +
-      (j.mail ? " Un e-mail récapitulatif vient d’être envoyé à " + payload.mail + " : conservez-le comme trace de votre dépôt (pensez à vérifier vos courriers indésirables)."
+      (j.mail ? " Un e-mail récapitulatif avec vos étiquettes à imprimer (PDF) vient d’être envoyé à " + payload.mail + " : pensez à vérifier vos courriers indésirables."
               : " Le récapitulatif n’a pas pu vous être envoyé par e-mail : pensez à faire une capture d’écran du récapitulatif de votre liste."));
   }catch(e){
     say($("msg2"), "");
