@@ -357,21 +357,14 @@ function lines(){
   items.forEach(function(it, i){
     if(i % MAX === 0){
       var n = nlist(i);
-      out.push((out.length ? "
-" : "") + LISTES[n].titre + (LISTES[n].engage ? "
-" + LISTES[n].engage : ""));
+      out.push((out.length ? "\n" : "") + LISTES[n].titre + (LISTES[n].engage ? "\n" + LISTES[n].engage : ""));
     }
     out.push((i % MAX + 1) + ". " + it.type + " – " + it.taille + " – " + it.etat + " – " + it.coul + " – " + it.prix + " € (vendeur : " + fmt(net(it.prix)) + " €)" + (it.desc ? " – " + it.desc : ""));
   });
-  return out.join("
-");
+  return out.join("\n");
 }
 function body(){
-  return "Bourse aux vêtements
-Déposant : " + $("nom").value + "
-E-mail : " + $("mail").value + "
-
-" + lines();
+  return "Bourse aux vêtements\nDéposant : " + $("nom").value + "\nE-mail : " + $("mail").value + "\n\n" + lines();
 }
 function check(){
   if(!items.length){flag($("type"), "Ajoutez d’abord un vêtement à votre liste."); goTo($("type")); return false;}
