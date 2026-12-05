@@ -22,6 +22,7 @@ h2{font-size:18px;font-weight:600;margin:0 0 12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
 label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 label:first-of-type{margin-top:0}
+label[for="type"]{scroll-margin-top:16px}
 input,select,textarea{width:100%;max-width:100%;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
 textarea{resize:vertical;min-height:96px}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--pri);outline-offset:1px}
@@ -45,6 +46,13 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font:in
 .rl.tot b{font-size:24px}
 .rn{margin:8px 0 0;font-size:14px;color:var(--mute)}
 .rn:empty{display:none}
+.cgvb{margin:0 0 16px}
+.dlg.doc{text-align:left;max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+.dlg.doc h2{margin:0 0 2px;font-size:22px}
+.dlg.doc .sub{color:var(--mute);font-size:15px;margin:0 0 6px}
+.dlg.doc h3{font-size:16px;margin:18px 0 6px;color:var(--pri)}
+.dlg.doc ul{list-style:disc;padding-left:20px}
+.dlg.doc li{font-size:15.5px;line-height:1.45;margin:0 0 6px}
 .msg{min-height:20px;font-size:14px;margin:8px 0 0;color:var(--mute)}
 .msg.err{color:var(--bad)}
 ul{list-style:none;margin:0;padding:0}
@@ -93,6 +101,7 @@ li.item{gap:6px 10px;flex-wrap:wrap;align-items:flex-start}
 <img class="logo" src="data:image/jpeg;base64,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" width="56" height="56" alt="Logo APEEJ – Association des Parents d’Élèves de l’École Jolivot">
 <h1>Bourse aux vêtements</h1>
 <p class="lead">Listez ici les vêtements que vous déposez. Votre liste reste enregistrée sur ce téléphone jusqu’à son envoi.</p>
+<button class="alt cgvb" id="cgvB" type="button">Conditions de vente et règles des listes</button>
 
 <section class="card">
 <h2>Vos coordonnées</h2>
@@ -150,6 +159,41 @@ li.item{gap:6px 10px;flex-wrap:wrap;align-items:flex-start}
 <button class="main" id="popB" type="button">OK</button>
 </div></div>
 </section>
+<div class="ov" id="cgv" hidden><div class="dlg doc" role="dialog" aria-modal="true" aria-labelledby="cgvT">
+<h2 id="cgvT">Conditions de vente</h2>
+<p class="sub">Bourse aux vêtements</p>
+<h3>1. Les listes</h3>
+<ul>
+<li>Une seule adresse e-mail par famille.</li>
+<li>Une liste contient au maximum <b>30 articles</b>. Vous pouvez déposer jusqu’à <b>3 listes</b>, soit 90 articles au maximum.</li>
+<li><b>Liste 1</b> : gratuite.</li>
+<li><b>Liste 2</b> : s’ouvre quand la liste 1 est complète. Engagement de <b>2 €</b> à régler à l’association.</li>
+<li><b>Liste 3</b> : s’ouvre quand la liste 2 est complète. Engagement de <b>1 h de bénévolat</b> dans l’association.</li>
+</ul>
+<h3>2. Prix et retenue</h3>
+<ul>
+<li>Vous fixez le prix de chaque article : <b>1 € minimum</b>.</li>
+<li>L’association retient <b>20 %</b> du prix de vente. Vous percevez <b>80 %</b> : par exemple, un article vendu 10 € vous rapporte 8 €.</li>
+<li>Le récapitulatif affiché avant l’envoi indique le montant que vous percevrez si tous vos articles sont vendus.</li>
+</ul>
+<h3>3. Articles et description</h3>
+<ul>
+<li>Chaque article est décrit par son type, sa taille, son état, son coloris, son prix et une description précise (marque, matière, particularités).</li>
+<li>États proposés : neuf avec étiquette, très bon état, bon état, état correct.</li>
+<li>Merci de signaler tout défaut éventuel (tache, bouton manquant…).</li>
+</ul>
+<h3>4. Envoi de la liste</h3>
+<ul>
+<li>Tant qu’elle n’est pas envoyée, votre liste reste enregistrée sur votre téléphone. L’adresse e-mail est verrouillée dès le premier article.</li>
+<li>Un message vous confirme la bonne transmission de votre liste à l’association.</li>
+<li>Si vous modifiez votre liste, renvoyez-la : elle remplace la précédente.</li>
+</ul>
+<h3>5. Données personnelles</h3>
+<ul>
+<li>Votre nom, votre adresse e-mail et la description de vos articles sont transmis à l’association pour organiser la bourse.</li>
+</ul>
+<button class="main" id="cgvX" type="button">Fermer</button>
+</div></div>
 </main>
 
 <script>
@@ -247,7 +291,9 @@ function commit(it){
   $("type").value = ""; $("coul").value = ""; $("prix").value = ""; $("desc").value = "";
   $("pledge").hidden = true; pending = null;
   say($("msg"), "Ajouté. " + items.length + " article" + (items.length > 1 ? "s" : "") + " dans votre liste.");
-  $("type").focus();
+  var lb = document.querySelector('label[for="type"]');
+  $("type").focus({preventScroll: true});
+  lb.scrollIntoView({behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
 }
 $("pYes").onclick = function(){
   if(!pending) return;
@@ -305,8 +351,11 @@ function popup(ok, titre, texte){
   $("popB").textContent = ok ? "Fermer" : "Réessayer";
   o.hidden = false; $("popB").focus();
 }
+$("cgvB").onclick = function(){var o = $("cgv"); o.hidden = false; o.firstElementChild.scrollTop = 0; $("cgvX").focus({preventScroll: true});};
+$("cgvX").onclick = function(){$("cgv").hidden = true; $("cgvB").focus({preventScroll: true});};
+$("cgv").addEventListener("click", function(e){if(e.target === this) this.hidden = true;});
 $("popB").onclick = function(){$("pop").hidden = true;};
-document.addEventListener("keydown", function(e){if(e.key === "Escape") $("pop").hidden = true;});
+document.addEventListener("keydown", function(e){if(e.key === "Escape"){$("pop").hidden = true; $("cgv").hidden = true;}});
 $("send").onclick = async function(){
   if(!check()) return;
   if(SCRIPT_URL.indexOf("https://script.google.com/") !== 0){popup(false, "Envoi impossible", "L’envoi n’est pas encore configuré sur cette page."); return;}
