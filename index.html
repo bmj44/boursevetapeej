@@ -189,6 +189,7 @@ li.item{gap:6px 10px;flex-wrap:wrap;align-items:flex-start}
 <ul>
 <li>Tant qu’elle n’est pas envoyée, votre liste reste enregistrée sur votre téléphone. L’adresse e-mail est verrouillée dès le premier article.</li>
 <li>Un message vous confirme la bonne transmission de votre liste à l’association.</li>
+<li>Un e-mail récapitulatif (articles, total et montant que vous percevrez) est envoyé à l’adresse indiquée. Conservez-le comme trace de votre dépôt.</li>
 <li>Si vous modifiez votre liste, renvoyez-la : elle remplace la précédente.</li>
 </ul>
 <h3>5. Données personnelles</h3>
@@ -398,7 +399,9 @@ $("send").onclick = async function(){
     var j = await r.json();
     if(!j.ok) throw new Error(j.error || "erreur");
     say($("msg2"), "");
-    popup(true, "Liste envoyée !", "Merci ! Votre liste (" + j.n + " article" + (j.n > 1 ? "s" : "") + ") a bien été transmise à l’association. Si vous la modifiez, renvoyez-la : elle remplacera la précédente.");
+    popup(true, "Liste envoyée !", "Merci ! Votre liste (" + j.n + " article" + (j.n > 1 ? "s" : "") + ") a bien été transmise à l’association. Si vous la modifiez, renvoyez-la : elle remplacera la précédente." +
+      (j.mail ? " Un e-mail récapitulatif vient d’être envoyé à " + payload.mail + " : conservez-le comme trace de votre dépôt (pensez à vérifier vos courriers indésirables)."
+              : " Le récapitulatif n’a pas pu vous être envoyé par e-mail : pensez à faire une capture d’écran du récapitulatif de votre liste."));
   }catch(e){
     say($("msg2"), "");
     popup(false, "Envoi non réussi", "L’envoi n’a pas pu être confirmé. Vérifiez votre connexion internet puis réessayez. Votre liste est conservée sur cet appareil.");
