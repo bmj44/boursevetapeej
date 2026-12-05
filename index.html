@@ -155,6 +155,7 @@ li.item{gap:6px 10px;flex-wrap:wrap;align-items:flex-start}
 <p class="rn" id="rE"></p>
 </div>
 <button class="main" id="send" type="button">Envoyer ma liste à l’association</button>
+<button class="alt" id="signaler" type="button" hidden>Signaler mon problème</button>
 <p class="msg" id="msg2" role="status"></p>
 <div class="ov" id="pop" hidden><div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="popT" aria-describedby="popM">
 <div class="ico" id="popI" aria-hidden="true"></div>
@@ -209,6 +210,13 @@ li.item{gap:6px 10px;flex-wrap:wrap;align-items:flex-start}
 <script>
 // À modifier : adresse (URL) de l’application Google Apps Script qui reçoit les listes (voir les instructions).
 var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJ9ijDlpozL3pwi55dR-oCjsnqj8kbCiA3A8FPk2Be491bPAbQNI8j1XqCV7t22q8mNA/exec";
+// Adresse de l'association pour le bouton « Signaler mon problème ».
+var MAIL_ASSOCIATION = "bmj44@protonmail.com";
+// Date limite de dépôt, même valeur que DATE_LIMITE dans le script Apps Script
+// (format "jj/mm/aaaa hh:mm" ; vide = pas de limite). Au-delà, l'envoi est bloqué côté page
+// ET côté serveur ; un parent dérogé (feuille « Dérogations ») passe côté serveur même si
+// sa page affiche encore le blocage.
+var DATE_LIMITE = "18/02/2027 23:59";
 var TYPES = ["T-shirt / haut","Pull / gilet","Sweat","Chemise / blouse","Robe","Jupe","Pantalon","Jean","Short","Manteau / blouson","Pyjama","Body","Maillot de bain","Chaussures","Autre"];
 var TAILLES = ["Naissance","1 mois","3 mois","6 mois","9 mois","12 mois","18 mois","2 ans","3 ans","4 ans","5 ans","6 ans","7 ans","8 ans","9 ans","10 ans","11 ans","12 ans","13 ans","14 ans","16 ans"];
 var POINTURES = []; for(var _p = 18; _p <= 35; _p++) POINTURES.push("Pointure " + _p);
@@ -226,6 +234,27 @@ var LISTES = {
   1: {titre: "Liste 1 · gratuite", engage: ""},
   2: {titre: "Liste 2 · engagement de 2 €", engage: "Engagement : 2 € à régler à l’association"},
   3: {titre: "Liste 3 · engagement de 1 h de bénévolat", engage: "Engagement : 1 h de bénévolat dans l’association"}
+};
+// Date limite et signalement : quand la date limite est dépassée, l'envoi est bloqué et le
+// bouton « Signaler mon problème » apparaît (ouvre l'application e-mail du parent).
+var FERME = false;
+function fermerForm(message){
+  FERME = true;
+  $("send").textContent = "Envoi fermé";
+  say($("msg2"), message || "", true);
+  $("signaler").hidden = false;
+}
+function dlParse(s){
+  var m = String(s || "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?$/);
+  return m ? new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 23), +(m[5] || 59)) : null;
+}
+var _dl = dlParse(DATE_LIMITE);
+if(_dl && new Date() > _dl) fermerForm("La date limite de dépôt est dépassée : l’envoi est fermé. Contactez l’association en cas de problème.");
+$("signaler").onclick = function(){
+  var sujet = "Bourse aux vêtements – signalement d’un problème";
+  var corps = "Bonjour,\n\nJe rencontre un problème pour déposer ou renvoyer ma liste.\n\nNom : " + ($("nom").value || "(non renseigné)") +
+    "\nE-mail : " + ($("mail").value || "(non renseignée)") + "\n\nMon problème :\n\n";
+  window.location.href = "mailto:" + MAIL_ASSOCIATION + "?subject=" + encodeURIComponent(sujet) + "&body=" + encodeURIComponent(corps);
 };
 function nlist(i){return Math.floor(i / MAX) + 1;}
 
@@ -414,6 +443,10 @@ $("popB").onclick = function(){$("pop").hidden = true;};
 document.addEventListener("keydown", function(e){if(e.key === "Escape"){$("pop").hidden = true; $("cgv").hidden = true;}});
 $("send").onclick = async function(){
   if(!check()) return;
+  if(FERME){
+    popup(false, "Envoi fermé", "La date limite de dépôt est dépassée. Utilisez le bouton « Signaler mon problème » pour écrire à l’association : votre liste reste enregistrée sur cet appareil.");
+    return;
+  }
   if(SCRIPT_URL.indexOf("https://script.google.com/") !== 0){popup(false, "Envoi impossible", "L’envoi n’est pas encore configuré sur cette page."); return;}
   var btn = $("send"); btn.disabled = true; say($("msg2"), "Envoi en cours…");
   var payload = {nom: $("nom").value.trim(), mail: $("mail").value.trim().toLowerCase(), items: items.map(function(it, i){
@@ -422,7 +455,14 @@ $("send").onclick = async function(){
   try{
     var r = await fetch(SCRIPT_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(payload)});
     var j = await r.json();
-    if(!j.ok) throw new Error(j.error || "erreur");
+    if(!j.ok){
+      if(j.ferme){
+        fermerForm(j.error || "Les dépôts sont fermés.");
+        popup(false, "Envoi fermé", j.error || "Les dépôts sont fermés. Votre liste reste enregistrée sur cet appareil.");
+        return;
+      }
+      throw new Error(j.error || "erreur");
+    }
     say($("msg2"), "");
     popup(true, "Liste envoyée !", "Merci ! Votre liste (" + j.n + " article" + (j.n > 1 ? "s" : "") + ") a bien été transmise à l’association. Si vous la modifiez, renvoyez-la : elle remplacera la précédente." +
       (j.mail ? " Un e-mail récapitulatif avec vos étiquettes à imprimer, avec code-barres (PDF), vient d’être envoyé à " + payload.mail + " : pensez à vérifier vos courriers indésirables."
