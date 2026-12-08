@@ -370,7 +370,7 @@ li.grp small{display:block;font-family:var(--font-sans);font-weight:500;color:va
 <ul>
 <li>Une seule adresse e-mail par famille.</li>
 <li id="cgvMax"></li>
-<li><b>Liste 1</b> : gratuite.</li>
+<li><b>Liste 1</b> : engagement de <b>2 €</b> à régler à l’association.</li>
 <li><b>Liste 2</b> : s’ouvre quand la liste 1 est complète. Engagement de <b>2 €</b> à régler à l’association.</li>
 <li><b>Liste 3</b> : s’ouvre quand la liste 2 est complète. Engagement de <b>1 h de bénévolat</b> dans l’association.</li>
 </ul>
@@ -425,9 +425,9 @@ var MAX = MODE_TEST ? 3 : 30;
 var MAXLISTS = 3;
 $("cgvMax").textContent = "Une liste contient au maximum " + MAX + " articles" + (MODE_TEST ? " (mode test)" : "") + ". Vous pouvez déposer jusqu’à " + MAXLISTS + " listes, soit " + (MAX * MAXLISTS) + " articles au maximum.";
 var LISTES = {
-  1: {titre: "Liste 1 · gratuite", engage: ""},
-  2: {titre: "Liste 2 · engagement de 2 €", engage: "Engagement : 2 € à régler à l’association"},
-  3: {titre: "Liste 3 · engagement de 1 h de bénévolat", engage: "Engagement : 1 h de bénévolat dans l’association"}
+  1: {titre: "Liste 1 · engagement de 2 €", engage: "Liste 1 : engagement de 2 € à régler à l’association"},
+  2: {titre: "Liste 2 · engagement de 2 €", engage: "Liste 2 : engagement de 2 € à régler à l’association"},
+  3: {titre: "Liste 3 · engagement de 1 h de bénévolat", engage: "Liste 3 : engagement de 1 h de bénévolat dans l’association"}
 };
 // Date limite et signalement : quand la date limite est dépassée, l'envoi est bloqué et le
 // bouton « Signaler mon problème » apparaît (ouvre l'application e-mail du parent).
@@ -533,6 +533,7 @@ function render(){
   $("rR").textContent = "− " + fmt(Math.round((tot - rec) * 100) / 100) + " €";
   $("rP").textContent = fmt(rec) + " €";
   var eng = [];
+  if(items.length > 0) eng.push(LISTES[1].engage);
   if(items.length > MAX) eng.push(LISTES[2].engage);
   if(items.length > MAX * 2) eng.push(LISTES[3].engage);
   $("rE").textContent = eng.length ? eng.join(" · ") + " (non déduit du montant ci-dessus)." : "";
