@@ -218,6 +218,7 @@ button:active:not(:disabled){transform:scale(.99)}
 ul{list-style:none;margin:0;padding:0}
 li.item{display:flex;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
 li.item:first-child{border-top:0}
+li.item.editing{background:#fbf8f1;border-radius:12px;padding:14px 10px;box-shadow:inset 0 0 0 1.5px var(--pri)}
 .size{
   flex:none;min-width:66px;text-align:center;
   background:var(--tag);color:var(--on-tag);
@@ -230,7 +231,10 @@ li.item:first-child{border-top:0}
 .info{flex:1;min-width:0;overflow-wrap:anywhere}
 .info b{display:block;font-size:16px;color:var(--ink)}
 .info small{color:var(--mute);font-size:13.5px}
-.del{background:transparent;color:var(--bad);min-height:40px;min-width:44px;padding:0 8px;font-size:14px}
+.acts{display:flex;flex-direction:column;gap:4px;flex:none;align-items:flex-end}
+.edit{background:var(--pri-soft);color:var(--pri);min-height:38px;min-width:44px;padding:0 10px;font-size:13.5px;border-radius:9px}
+.edit:hover{background:#d7e5da}
+.del{background:transparent;color:var(--bad);min-height:38px;min-width:44px;padding:0 8px;font-size:13.5px}
 .del:hover{background:rgba(168,50,40,.08)}
 .empty{color:var(--mute);margin:0;font-style:italic;font-size:15px}
 .pr{display:flex;flex-wrap:wrap;gap:2px 12px;margin:4px 0}
@@ -276,7 +280,7 @@ li.grp small{display:block;font-family:var(--font-sans);font-weight:500;color:va
   .row{grid-template-columns:1fr}
   li.item{gap:8px 10px;flex-wrap:wrap;align-items:flex-start}
   .pr{flex-direction:column}
-  .del{flex-basis:100%;text-align:right;min-height:38px}
+  .acts{flex-basis:100%;flex-direction:row;justify-content:flex-end;gap:8px}
   .size{min-width:58px;padding:7px 8px}
   .dlg{padding:22px 16px 18px}
   .dlg h2{font-size:21px}
@@ -307,8 +311,8 @@ li.grp small{display:block;font-family:var(--font-sans);font-weight:500;color:va
 <p class="msg" id="lock"></p>
 </section>
 
-<section class="card">
-<h2>Ajouter un vêtement</h2>
+<section class="card" id="formCard">
+<h2 id="formTitle">Ajouter un vêtement</h2>
 <div id="f">
 <label for="type">Type de vêtement</label>
 <select id="type"></select>
@@ -323,6 +327,7 @@ li.grp small{display:block;font-family:var(--font-sans);font-weight:500;color:va
 <label for="desc">Description précise de l’article</label>
 <textarea id="desc" maxlength="300" placeholder="Marque, matière, particularités, défauts éventuels (tache, bouton manquant…)"></textarea>
 <button class="main" id="add" type="button">Ajouter à ma liste</button>
+<button class="alt" id="cancelEdit" type="button" hidden>Annuler la modification</button>
 <p class="msg" id="msg" role="status"></p>
 <div class="pledge" id="pledge" hidden>
 <p id="pledgeTxt"></p>
@@ -416,7 +421,7 @@ var TAILLES = ["Naissance","1 mois","3 mois","6 mois","9 mois","12 mois","18 moi
 var POINTURES = []; for(var _p = 18; _p <= 35; _p++) POINTURES.push("Pointure " + _p);
 var ETATS = ["Neuf avec étiquette","Très bon état","Bon état","État correct"];
 var $ = function(id){return document.getElementById(id)};
-var items = [], KEY = "bourse-vetements-v1", ok = {2: false, 3: false}, pending = null;
+var items = [], KEY = "bourse-vetements-v1", ok = {2: false, 3: false}, pending = null, editIdx = -1;
 
 // ⚠ INTERRUPTEUR : mettre false avant l'ouverture de la bourse (30 articles par liste au lieu de 3).
 var MODE_TEST = true;
@@ -460,8 +465,8 @@ function fill(id, arr, ph){
 }
 fill("type", TYPES, "Choisir…"); fill("taille", TAILLES, "Choisir…"); fill("etat", ETATS, "Choisir…");
 function isShoes(){return $("type").value === "Chaussures";}
-function majTaille(){
-  var s = $("taille"), prev = s.value, shoes = isShoes();
+function majTaille(forcedValue){
+  var s = $("taille"), prev = (forcedValue !== undefined) ? forcedValue : s.value, shoes = isShoes();
   s.textContent = "";
   fill("taille", shoes ? POINTURES : TAILLES, "Choisir…");
   s.value = prev;
@@ -469,7 +474,58 @@ function majTaille(){
   var lb = document.querySelector('label[for="taille"]');
   lb.textContent = shoes ? "Pointure (18 à 35)" : "Taille";
 }
-$("type").addEventListener("change", majTaille);
+$("type").addEventListener("change", function(){ majTaille(); });
+
+function clearFormErrors(){
+  ["nom","mail","type","taille","prix","etat","coul","desc"].forEach(function(id){
+    if($(id)) unflag($(id));
+  });
+}
+
+function syncEditUi(){
+  var isEd = editIdx >= 0 && editIdx < items.length;
+  $("formTitle").textContent = isEd ? "Modifier un vêtement (article n° " + (editIdx + 1) + ")" : "Ajouter un vêtement";
+  $("add").textContent = isEd ? "Enregistrer les modifications" : "Ajouter à ma liste";
+  $("cancelEdit").hidden = !isEd;
+}
+
+function resetFormFields(){
+  $("type").value = "";
+  majTaille("");
+  $("coul").value = "";
+  $("prix").value = "";
+  $("desc").value = "";
+  $("pledge").hidden = true;
+  pending = null;
+  editIdx = -1;
+  clearFormErrors();
+  syncEditUi();
+}
+
+function startEdit(idx){
+  if(idx < 0 || idx >= items.length) return;
+  var it = items[idx];
+  editIdx = idx;
+  pending = null;
+  $("pledge").hidden = true;
+  clearFormErrors();
+  $("type").value = it.type || "";
+  majTaille(it.taille || "");
+  $("prix").value = it.prix != null ? String(it.prix) : "";
+  $("etat").value = it.etat || "";
+  $("coul").value = it.coul || "";
+  $("desc").value = it.desc || "";
+  syncEditUi();
+  render();
+  say($("msg"), "Modification de l’article n° " + (idx + 1) + " : corrigez les champs puis validez.");
+  goTo($("type"));
+}
+
+$("cancelEdit").onclick = function(){
+  resetFormFields();
+  say($("msg"), "Modification annulée.");
+  render();
+};
 
 function load(){
   try{
@@ -477,6 +533,7 @@ function load(){
     items = (d.items || []).slice(0, MAX * MAXLISTS);
     ok = d.ok || {2: false, 3: false};
     $("pledge").hidden = true;
+    editIdx = -1;
     $("nom").value = d.nom || ""; $("mail").value = d.mail || "";
   }catch(e){}
 }
@@ -497,7 +554,8 @@ function render(){
       var gs = document.createElement("small"); gs.textContent = cnt + " / " + MAX + " articles"; g.appendChild(gs);
       ul.appendChild(g);
     }
-    var li = document.createElement("li"); li.className = "item";
+    var li = document.createElement("li");
+    li.className = "item" + (i === editIdx ? " editing" : "");
     var sz = document.createElement("div"); sz.className = "size";
     var sp = document.createElement("span"); sp.textContent = it.taille; sz.appendChild(sp);
     var info = document.createElement("div"); info.className = "info";
@@ -510,15 +568,27 @@ function render(){
     pr.appendChild(pa); pr.appendChild(pb);
     var ds = document.createElement("small"); ds.style.display = "block"; ds.textContent = it.desc || "";
     info.appendChild(b); info.appendChild(sm); info.appendChild(pr); info.appendChild(ds);
+
+    var acts = document.createElement("div"); acts.className = "acts";
+    var ed = document.createElement("button"); ed.type = "button"; ed.className = "edit";
+    ed.textContent = "Modifier"; ed.setAttribute("aria-label", "Modifier " + it.type + " " + it.taille);
+    ed.onclick = (function(idx){ return function(){ startEdit(idx); }; })(i);
+
     var d = document.createElement("button"); d.type = "button"; d.className = "del";
     d.textContent = "Retirer"; d.setAttribute("aria-label", "Retirer " + it.type + " " + it.taille);
-    d.onclick = function(){
-      items.splice(i, 1);
-      if(items.length <= MAX) ok[2] = false;
-      if(items.length <= MAX * 2) ok[3] = false;
-      save(); render();
-    };
-    li.appendChild(sz); li.appendChild(info); li.appendChild(d); ul.appendChild(li);
+    d.onclick = (function(idx){
+      return function(){
+        items.splice(idx, 1);
+        if(editIdx === idx) resetFormFields();
+        else if(editIdx > idx) { editIdx--; syncEditUi(); }
+        if(items.length <= MAX) ok[2] = false;
+        if(items.length <= MAX * 2) ok[3] = false;
+        save(); render();
+      };
+    })(i);
+
+    acts.appendChild(ed); acts.appendChild(d);
+    li.appendChild(sz); li.appendChild(info); li.appendChild(acts); ul.appendChild(li);
   });
   $("empty").style.display = items.length ? "none" : "block";
   $("mail").readOnly = items.length > 0;
@@ -540,8 +610,20 @@ function render(){
 }
 
 function commit(it){
+  if(editIdx >= 0 && editIdx < items.length){
+    var pos = editIdx + 1;
+    items[editIdx] = it;
+    save();
+    resetFormFields();
+    render();
+    say($("msg"), "Article n° " + pos + " mis à jour. N’oubliez pas de renvoyer votre liste si elle était déjà transmise.");
+    var lb = document.querySelector('label[for="type"]');
+    $("type").focus({preventScroll: true});
+    lb.scrollIntoView({behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+    return;
+  }
   items.push(it); save(); render();
-  $("type").value = ""; majTaille(); $("coul").value = ""; $("prix").value = ""; $("desc").value = "";
+  $("type").value = ""; majTaille(""); $("coul").value = ""; $("prix").value = ""; $("desc").value = "";
   $("pledge").hidden = true; pending = null;
   say($("msg"), "Ajouté. " + items.length + " article" + (items.length > 1 ? "s" : "") + " dans votre liste.");
   var lb = document.querySelector('label[for="type"]');
@@ -571,7 +653,7 @@ var MAILRE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 $("add").onclick = function(){
   var it = {type: $("type").value, taille: $("taille").value, etat: $("etat").value, coul: $("coul").value.trim(), prix: $("prix").value, desc: $("desc").value.trim()};
   var errs = [], mail = $("mail").value.trim().toLowerCase();
-  if(!items.length){
+  if(!items.length && editIdx < 0){
     if(!$("nom").value.trim()) errs.push({el: $("nom"), msg: "Indiquez votre nom et prénom."});
     if(!MAILRE.test(mail)) errs.push({el: $("mail"), msg: mail ? "Cette adresse e-mail n’est pas valide." : "Indiquez votre adresse e-mail."});
   }
@@ -587,15 +669,17 @@ $("add").onclick = function(){
     say($("msg"), errs.length > 1 ? "Plusieurs champs obligatoires ne sont pas renseignés : ils sont signalés en rouge." : "Un champ obligatoire n’est pas renseigné : il est signalé en rouge.", true);
     flagAll(errs); return;
   }
-  if(!items.length) $("mail").value = mail;
-  if(items.length >= MAX * MAXLISTS){say($("msg"), "Vous avez atteint le maximum de " + MAXLISTS + " listes (" + (MAX * MAXLISTS) + " articles).", true); return;}
-  var n = nlist(items.length);
-  if(n > 1 && !ok[n]){
-    pending = it;
-    $("pledgeTxt").textContent = "Votre liste " + (n - 1) + " est complète (" + MAX + " articles). Pour ouvrir la liste " + n + " : " + (n === 2 ? "engagement de 2 € à régler à l’association." : "engagement de 1 h de bénévolat dans l’association.");
-    $("pledge").hidden = false; say($("msg"), "");
-    $("pYes").focus();
-    return;
+  if(!items.length && editIdx < 0) $("mail").value = mail;
+  if(editIdx < 0 && items.length >= MAX * MAXLISTS){say($("msg"), "Vous avez atteint le maximum de " + MAXLISTS + " listes (" + (MAX * MAXLISTS) + " articles).", true); return;}
+  if(editIdx < 0){
+    var n = nlist(items.length);
+    if(n > 1 && !ok[n]){
+      pending = it;
+      $("pledgeTxt").textContent = "Votre liste " + (n - 1) + " est complète (" + MAX + " articles). Pour ouvrir la liste " + n + " : " + (n === 2 ? "engagement de 2 € à régler à l’association." : "engagement de 1 h de bénévolat dans l’association.");
+      $("pledge").hidden = false; say($("msg"), "");
+      $("pYes").focus();
+      return;
+    }
   }
   commit(it);
 };
@@ -700,7 +784,7 @@ $("send").onclick = async function(){
   }finally{majSend();}
 };
 
-load(); render(); majSend();
+load(); render(); syncEditUi(); majSend();
 </script>
 </body>
 </html>
