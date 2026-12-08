@@ -32,6 +32,7 @@ function construireMail(nom, lignes, maintenant){
   total = Math.round(total) / 100; recu = Math.round(recu) / 100;
   var retenue = Math.round((total - recu) * 100) / 100;
   var engagements = [];
+  if (lignes.length > 0) engagements.push("Liste 1 : engagement de 2 € à régler à l’association.");
   if (lignes.length > PAR_LISTE) engagements.push("Liste 2 : engagement de 2 € à régler à l’association.");
   if (lignes.length > PAR_LISTE * 2) engagements.push("Liste 3 : engagement de 1 h de bénévolat dans l’association.");
   var date = Utilities.formatDate(maintenant, "Europe/Paris", "dd/MM/yyyy 'à' HH:mm");
